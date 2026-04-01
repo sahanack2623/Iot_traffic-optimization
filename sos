@@ -1,0 +1,201 @@
+
+
+#include <SPI.h>
+#include <MFRC522.h>
+
+#define SS_PIN 5
+#define RST_PIN 22
+
+MFRC522 rfid(SS_PIN, RST_PIN);
+
+// Traffic LEDs
+int red = 25;
+int yellow = 26;
+int green = 27;
+
+// IR Sensor
+int irSensor = 34;
+
+// Buzzer
+int buzzer = 33;
+
+void setup() {
+
+  Serial.begin(115200);
+
+  pinMode(red, OUTPUT);
+  pinMode(yellow, OUTPUT);
+  pinMode(green, OUTPUT);
+  pinMode(buzzer, OUTPUT);
+
+  pinMode(irSensor, INPUT);
+
+  SPI.begin();
+  rfid.PCD_Init();
+
+  Serial.println("Smart Traffic System Started");
+}
+
+void normalTraffic() {
+
+  digitalWrite(red, HIGH);
+  digitalWrite(yellow, LOW);
+  digitalWrite(green, LOW);
+  Serial.println("RED Light");
+  delay(5000);
+
+  digitalWrite(red, LOW);
+  digitalWrite(yellow, HIGH);
+  Serial.println("YELLOW Light");
+  delay(2000);
+
+  digitalWrite(yellow, LOW);
+  digitalWrite(green, HIGH);
+  Serial.println("GREEN Light");
+  delay(5000);
+
+  digitalWrite(green, LOW);
+}
+
+void vehicleDetected() {
+
+  Serial.println("Vehicle Detected");
+
+  digitalWrite(red, LOW);
+  digitalWrite(yellow, LOW);
+  digitalWrite(green, HIGH);
+
+  delay(4000);
+
+  digitalWrite(green, LOW);
+}
+
+void ambulanceDetected() {
+
+  Serial.println("Ambulance RFID Detected");
+
+  digitalWrite(red, LOW);
+  digitalWrite(yellow, LOW);
+  digitalWrite(green, HIGH);
+
+  digitalWrite(buzzer, HIGH);
+
+  delay(7000);
+
+  digitalWrite(buzzer, LOW);
+  digitalWrite(green, LOW);
+}
+
+void checkRFID() {
+
+  if (!rfid.PICC_IsNewCardPresent())
+    return;
+
+  if (!rfid.PICC_ReadCardSerial())
+    return;
+
+  Serial.print("Card UID: ");
+
+  for (byte i = 0; i < rfid.uid.size; i++) {
+    Serial.print(rfid.uid.uidByte[i], HEX);
+    Serial.print(" ");
+  }
+
+  Serial.println();
+
+  ambulanceDetected();
+
+  rfid.PICC_HaltA();
+}
+
+void loop() {
+
+  checkRFID();
+
+  int sensorValue = digitalRead(irSensor);
+
+  if(sensorValue == LOW)
+  {
+    vehicleDetected();
+  }
+  else
+
+  // Traffic Light Pins
+const int red = 25;
+const int yellow = 26;
+const int green = 27;
+
+// IR Sensor Pin
+const int irSensor = 34;
+
+void setup() {
+
+  Serial.begin(115200);
+
+  pinMode(red, OUTPUT);
+  pinMode(yellow, OUTPUT);
+  pinMode(green, OUTPUT);
+
+  pinMode(irSensor, INPUT);
+
+  Serial.println("Smart Traffic System Started");
+}
+
+void normalTrafficCycle() {
+
+  // RED
+  digitalWrite(red, HIGH);
+  digitalWrite(yellow, LOW);
+  digitalWrite(green, LOW);
+  Serial.println("RED Light");
+  delay(5000);
+
+  // YELLOW
+  digitalWrite(red, LOW);
+  digitalWrite(yellow, HIGH);
+  Serial.println("YELLOW Light");
+  delay(2000);
+
+  // GREEN
+  digitalWrite(yellow, LOW);
+  digitalWrite(green, HIGH);
+  Serial.println("GREEN Light");
+  delay(5000);
+
+  digitalWrite(green, LOW);
+}
+
+void priorityGreen() {
+
+  Serial.println("Vehicle Detected - Giving Priority");
+
+  digitalWrite(red, LOW);
+  digitalWrite(yellow, LOW);
+  digitalWrite(green, HIGH);
+
+  delay(6000); // allow vehicle to pass
+
+  digitalWrite(green, LOW);
+}
+
+void loop() {
+
+  int sensorValue = digitalRead(irSensor);
+
+  if(sensorValue == LOW)
+  {
+    // IR sensor triggered
+    priorityGreen();
+  }
+  else
+  {
+    // Normal traffic operation
+    normalTrafficCycle();
+  }
+
+}
+  {
+    normalTraffic();
+  }
+
+}
